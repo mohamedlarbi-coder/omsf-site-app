@@ -3,15 +3,15 @@
 
    Bridges two data sources into one twelve-month series:
 
-     Jan–Jul 2026   gsh_monthly_rollup, loaded from the GSH Summary Report.
+     Jan–Oct 2026   gsh_monthly_rollup, loaded from the GSH Summary Report.
                     Monthly totals only — no individual records exist.
-     Aug 2026 on    the reports table, via lib/analytics.js.
+     Nov 2026 on    the reports table, via lib/analytics.js.
 
-   The two halves were NOT collected the same way. Jan–Jul came through a
-   desktop Word form on SharePoint; subcontractors filed 3 of 114 reports in
-   July because most had no practical way to submit one. The app removes that
-   barrier, so reported volume will probably rise on the channel change alone.
-   `firstLiveMonth` is exported so charts can mark where the method changed.
+   The two halves were NOT collected the same way. Jan–Oct came through a
+   desktop Word form on SharePoint; subcontractors filed 1 of 145 reports in
+   October because most had no practical way to submit one. The app removes
+   that barrier, so reported volume will probably rise on the channel change
+   alone. `firstLiveMonth` is exported so charts mark where the method changed.
 
    Nothing here duplicates lib/analytics.js. That file owns live data; this
    one owns history and the join between them.
@@ -92,9 +92,10 @@ const DOMAIN_SOURCE = {
   [DOMAINS.FACTOR]: { field: "contributing_factors", multi: true, map: FACTOR_CODE_BY_LABEL },
 };
 
-/* Last month (0-based) the GSH charts include. Set to September (8) because no
-   real October data exists yet — raise it as real months arrive. */
-export const DATA_THROUGH_MONTH = 8;
+/* Last month (0-based) the GSH charts include. Set to October (9) — the GSH
+   Summary Report for October 2026 is the latest period loaded. Raise it as
+   real months arrive, whether from a new report or from live app capture. */
+export const DATA_THROUGH_MONTH = 9;
 
 export const MONTH_LABELS = [
   "Jan", "Feb", "Mar", "Apr", "May", "Jun",

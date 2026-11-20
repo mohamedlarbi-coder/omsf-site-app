@@ -24,7 +24,7 @@ import {
    phone width the desktop viewBox scales down about 45%, which would render
    the month labels at roughly 6px.
 
-   Jan–Jul 2026 comes from the monthly GSH report, later months are counted
+   Jan–Oct 2026 comes from the monthly GSH report, later months are counted
    from reports filed here. A month is read from one source only.
 --------------------------------------------------------------------------- */
 

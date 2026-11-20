@@ -23,7 +23,7 @@ import {
    Desktop only by design — a Jan–Dec grid is an office tool. StatsView stays
    the mobile view for the field.
 
-   Two sources, one series: Jan–Jul 2026 comes from gsh_monthly_rollup (totals
+   Two sources, one series: Jan–Oct 2026 comes from gsh_monthly_rollup (totals
    lifted from the GSH Summary Report — no individual records exist for those
    months), later months are counted from live reports. A month is read from
    exactly one source, so the two can never double-count. */
@@ -233,7 +233,7 @@ export default function DashboardAnalyticsPage({ profile, reports = [], siteMapU
                   firstLive={firstLive}
                   note={
                     firstLive > 0
-                      ? "Who filed the report. Jan–Sep is from the GSH dashboard data; later months fill in once each user's group is recorded in the app."
+                      ? "Who filed the report. The reported months come from the GSH dashboard data; later months fill in once each user's group is recorded in the app."
                       : null
                   }
                 />
