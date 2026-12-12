@@ -1,3 +1,15 @@
 {
-  "rewrites": [{ "source": "/a/:token", "destination": "/index.html" }]
+  "rewrites": [
+    {
+      "source": "/a/:token",
+      "destination": "/index.html"
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/traffic",
+      "destination": "https://claude.ai/artifact/L9YfrZN4ksKDRDLZfChs2A",
+      "permanent": false
+    }
+  ]
 }
