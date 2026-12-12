@@ -47,7 +47,8 @@ const store = { get: (k) => { try { return localStorage.getItem("tkt_" + k) || "
 const params = new URLSearchParams(location.search);
 const hash = new URLSearchParams(location.hash.slice(1));
 const ENTRY = (params.get("id") || "").trim();
-if (hash.get("k")) { store.set("code", hash.get("k")); history.replaceState(null, "", location.pathname + location.search); }
+const linkCode = params.get("k") || hash.get("k");
+if (linkCode) { store.set("code", linkCode); params.delete("k"); history.replaceState(null, "", location.pathname + "?" + params.toString()); }
 let CODE = store.get("code"), TOKEN = "";
 
 function el(tag, attrs = {}, ...kids) {
