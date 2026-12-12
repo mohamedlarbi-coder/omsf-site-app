@@ -7,6 +7,17 @@
   ],
   "redirects": [
     {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "traffic-mjabri.minerviumlabs.com"
+        }
+      ],
+      "destination": "https://claude.ai/artifact/L9YfrZN4ksKDRDLZfChs2A",
+      "permanent": false
+    },
+    {
       "source": "/traffic",
       "destination": "https://claude.ai/artifact/L9YfrZN4ksKDRDLZfChs2A",
       "permanent": false
