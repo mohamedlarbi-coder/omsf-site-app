@@ -11,6 +11,17 @@
       "has": [
         {
           "type": "host",
+          "value": "construction.minerviumlabs.com"
+        }
+      ],
+      "destination": "https://claude.ai/artifact/6jBfqsHkqAz3NrSR4crKxh",
+      "permanent": false
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
           "value": "traffic.minerviumlabs.com"
         }
       ],
@@ -20,6 +31,11 @@
     {
       "source": "/traffic",
       "destination": "https://claude.ai/artifact/L9YfrZN4ksKDRDLZfChs2A",
+      "permanent": false
+    },
+    {
+      "source": "/construction",
+      "destination": "https://claude.ai/artifact/6jBfqsHkqAz3NrSR4crKxh",
       "permanent": false
     }
   ]
