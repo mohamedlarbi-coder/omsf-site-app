@@ -1,6 +1,6 @@
 // MINERVIUM Traffic – weekly heavy truck report.
 // POST { key, week_start: "YYYY-MM-DD", days: [{ date, mb, tpss, yard, issues }], test?: boolean }
-// Builds the email (MINERVIUM Safety template) + a PDF report (minerviumlabs.com style) and sends it
+// Builds the email (minerviumlabs.com style) + a PDF report (minerviumlabs.com style) and sends it
 // with Resend to the addresses stored in truck_settings.weekly_report_to. Callers cannot choose recipients.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { PDFDocument, StandardFonts, rgb } from "https://esm.sh/pdf-lib@1.17.1";
@@ -26,42 +26,51 @@ function periodText(days: Day[]) {
   return `${f(days[0].date)} to ${f(days[days.length - 1].date)}, ${y}`;
 }
 
-/* ---------------- email (MINERVIUM Safety template) ---------------- */
+/* ---------------- email (minerviumlabs.com style) ---------------- */
 function emailHtml(days: Day[], T: Record<string, number>, site: number, period: string) {
-  const kpi = [["Site total", site], ["Maintenance Building", T.mb], ["TPSS / MOW", T.tpss], ["Yard", T.yard]]
-    .map(([k, v]) => `<td align="center" style="padding:10px 4px;"><div style="font-size:26px;font-weight:800;color:#117F81;">${v}</div><div style="font-size:12px;color:#5C6870;">${k}</div></td>`).join("");
-  const th = 'style="padding:8px 6px;font-size:12px;font-weight:700;color:#5C6870;text-align:center;border-bottom:2px solid #18C9CB;"';
-  const td = "padding:7px 6px;text-align:center;border-bottom:1px solid #E3E8EB;font-size:14px;";
-  const rows = days.map((d) => `<tr><td style="padding:7px 6px 7px 0;border-bottom:1px solid #E3E8EB;font-size:14px;white-space:nowrap;">${dayName(d.date)}</td><td style="${td}">${d.mb}</td><td style="${td}">${d.tpss}</td><td style="${td}">${d.yard}</td><td style="${td}font-weight:700;">${d.mb + d.tpss + d.yard}</td></tr>`).join("")
-    + `<tr><td style="padding:8px 6px 8px 0;font-size:14px;font-weight:800;">Week total</td>` + [T.mb, T.tpss, T.yard, site].map((x) => `<td style="padding:8px 6px;text-align:center;font-size:14px;font-weight:800;">${x}</td>`).join("") + "</tr>";
+  const F = "font-family:Arial,Helvetica,sans-serif;";
+  const card = (v: number, label: string, dark = false, alert = false) =>
+    `<td width="20%" style="padding:0 4px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${dark ? "#203934" : "#ffffff"};border:1px solid ${dark ? "#203934" : "#e0e5df"};border-radius:10px;"><tr><td valign="top" height="64" style="height:64px;padding:12px 12px 11px;${F}"><div style="font-size:24px;font-weight:800;color:${dark ? "#ffffff" : alert ? "#b42318" : "#376b5b"};line-height:1.1;">${v}</div><div style="font-size:11px;color:${dark ? "#dce9df" : "#63716c"};margin-top:4px;line-height:1.3;">${label}</div></td></tr></table></td>`;
+  const kpis = card(site, "Site total trips", true) + card(T.mb, "Maintenance Building") + card(T.tpss, "TPSS / MOW") + card(T.yard, "Yard") + card(T.issues, "Issues at gate", false, T.issues > 0);
+  const th = `style="${F}padding:9px 6px;font-size:11px;font-weight:700;color:#203934;text-align:center;background:#dce9df;"`;
+  const td = `${F}padding:8px 6px;text-align:center;border-top:1px solid #e0e5df;font-size:13px;color:#263a37;`;
+  const rows = days.map((d) => `<tr><td style="${td}text-align:left;padding-left:14px;white-space:nowrap;">${dayName(d.date)}</td><td style="${td}">${d.mb}</td><td style="${td}">${d.tpss}</td><td style="${td}">${d.yard}</td><td style="${td}font-weight:700;color:#203934;">${d.mb + d.tpss + d.yard}</td><td style="${td}${d.issues > 0 ? "color:#b42318;font-weight:700;" : ""}">${d.issues}</td></tr>`).join("")
+    + `<tr>` + ["Week total", T.mb, T.tpss, T.yard, site, T.issues].map((x, i) => `<td style="${td}background:#edf2ec;font-weight:800;color:#203934;${i === 0 ? "text-align:left;padding-left:14px;" : ""}">${x}</td>`).join("") + `</tr>`;
   const lines = (k: "mb" | "tpss") => days.map((d) => `${dayName(d.date)} – ${trips(d[k])}`).join("<br>");
-  const issues = T.issues > 0
-    ? `<tr><td style="background:#FDECEC;border-bottom:1px solid #F5C2C2;padding:12px 28px;font-size:14px;color:#B42318;font-weight:700;">${T.issues} issue${T.issues === 1 ? "" : "s"} at the gate logged this week – see the tracker for details.</td></tr>` : "";
-  return `<!doctype html><html><body style="margin:0;padding:0;background:#EEF2F4;">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#EEF2F4;padding:24px 12px;"><tr><td align="center">
-<table role="presentation" width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;background:#ffffff;border-radius:14px;overflow:hidden;font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;">
-<tr><td align="center" style="background:#08131D;padding:22px 16px 16px;"><img src="${APP}/branding/email/lockup.png" width="170" alt="MINERVIUM" style="display:block;border:0;height:auto;max-width:170px;"></td></tr>
-<tr><td style="height:3px;background:#18C9CB;line-height:3px;font-size:3px;">&nbsp;</td></tr>
-<tr><td style="background:#E6F7F7;border-bottom:1px solid #B7E4E5;padding:14px 28px;"><div style="font-size:12px;font-weight:800;letter-spacing:0.09em;text-transform:uppercase;color:#117F81;">Weekly heavy truck report</div><div style="font-size:15px;color:#0d1b26;margin-top:3px;">${esc(period)}</div></td></tr>
-${issues}
-<tr><td style="padding:26px 28px 6px;color:#0d1b26;font-size:15px;line-height:1.6;">
-<p style="margin:0 0 12px;">Hello,</p>
+  const box = (title: string, k: "mb" | "tpss") => `<td width="50%" valign="top" style="padding:0 5px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#ffffff;border:1px solid #e0e5df;border-left:3px solid #376b5b;border-radius:8px;"><tr><td style="${F}padding:11px 14px;font-size:12.5px;line-height:1.7;color:#263a37;"><div style="font-weight:700;color:#203934;font-size:13px;margin-bottom:2px;">${title}</div>${lines(k)}</td></tr></table></td>`;
+  const label = (s: string) => `<div style="${F}font-size:11px;font-weight:700;letter-spacing:1.6px;text-transform:uppercase;color:#376b5b;margin:0 0 9px;">${s}</div>`;
+  const alertRow = T.issues > 0
+    ? `<tr><td style="padding:0 28px 16px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#fdecec;border:1px solid #f5c2c2;border-radius:8px;"><tr><td style="${F}padding:11px 14px;font-size:13px;color:#b42318;font-weight:700;">${T.issues} issue${T.issues === 1 ? "" : "s"} at the gate logged this week – see the tracker for details.</td></tr></table></td></tr>` : "";
+  return `<!doctype html><html><head><meta name="color-scheme" content="light"></head><body style="margin:0;padding:0;background:#f6f5ef;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f6f5ef;padding:26px 12px;"><tr><td align="center">
+<table role="presentation" width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;">
+<tr><td style="padding:0 28px 16px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
+<td valign="middle"><img src="${APP}/branding/email/minervium-lab-lockup.png" width="218" height="44" alt="minerviumlab. Engineering Intelligence" style="display:block;border:0;"></td>
+<td align="right" valign="middle"><span style="${F}display:inline-block;border:1px solid #376b5b;border-radius:20px;padding:5px 12px;font-size:10px;font-weight:700;letter-spacing:1.6px;color:#376b5b;">04 / TRAFFIC</span></td>
+</tr></table></td></tr>
+<tr><td style="padding:0 28px;"><div style="border-top:1px solid #e0e5df;font-size:0;line-height:0;">&nbsp;</div></td></tr>
+<tr><td style="padding:18px 28px 16px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-radius:14px;overflow:hidden;background:#203934;"><tr>
+<td background="${APP}/branding/email/traffic-banner-dark.jpg" bgcolor="#203934" height="150" valign="bottom" style="background:#203934 url('${APP}/branding/email/traffic-banner-dark.jpg') center/cover no-repeat;border-radius:14px;padding:0 22px 18px;height:150px;">
+<div style="${F}font-size:26px;font-weight:800;color:#ffffff;letter-spacing:-0.5px;line-height:1.15;">Weekly Heavy Truck Report</div>
+<div style="${F}font-size:13px;color:#dce9df;margin-top:6px;">Ontario Line RSSOM · OMSF &nbsp;|&nbsp; ${esc(period)}</div>
+</td></tr></table></td></tr>
+${alertRow}
+<tr><td style="padding:0 28px 4px;${F}font-size:14.5px;line-height:1.6;color:#263a37;">
+<p style="margin:0 0 10px;">Hello,</p>
 <p style="margin:0 0 18px;">Here are the heavy truck trips logged at the OMSF site this week, per day and area, for the Monthly Works Report for Traffic Management. One trip = one heavy truck arriving at the area (suppliers and third-party haulers included). Days with no trucks show 0. The full report is attached as a PDF.</p>
-<table role="presentation" cellpadding="0" cellspacing="0" style="width:100%;background:#F4F7F8;border-radius:10px;margin:0 0 18px;"><tr>${kpi}</tr></table>
-<table role="presentation" cellpadding="0" cellspacing="0" style="width:100%;border-collapse:collapse;">
-<tr><td style="padding:8px 6px 8px 0;font-size:12px;font-weight:700;color:#5C6870;border-bottom:2px solid #18C9CB;">Day</td><td ${th}>Maintenance Building</td><td ${th}>TPSS / MOW</td><td ${th}>Yard</td><td ${th}>Total</td></tr>
-${rows}</table>
-<p style="margin:22px 0 4px;font-size:12px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:#18A7A9;">Ready to paste – Maintenance Building</p>
-<p style="margin:0 0 8px;padding:10px 14px;background:#F4F7F8;border-left:3px solid #18C9CB;border-radius:6px;font-size:14px;">${lines("mb")}</p>
-<p style="margin:14px 0 4px;font-size:12px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:#18A7A9;">Ready to paste – TPSS / MOW</p>
-<p style="margin:0 0 8px;padding:10px 14px;background:#F4F7F8;border-left:3px solid #18C9CB;border-radius:6px;font-size:14px;">${lines("tpss")}</p>
-<table role="presentation" cellpadding="0" cellspacing="0" style="margin:24px auto 8px;"><tr><td align="center" style="background:#18C9CB;border-radius:10px;"><a href="${TRACKER}" style="display:inline-block;padding:14px 30px;font-size:16px;font-weight:800;color:#06222A;text-decoration:none;">Open the live tracker</a></td></tr></table>
-<p style="margin:0 0 18px;text-align:center;color:#73828B;font-size:12.5px;">Every truck, ticket photo and issue at the gate is in the tracker.</p>
-<p style="margin:10px 0 4px;color:#73828B;font-size:12.5px;">This is an automated weekly report generated by MINERVIUM Traffic. Sent every Friday at 9:00 PM.</p>
 </td></tr>
-<tr><td style="padding:10px 28px 26px;"><table role="presentation" cellpadding="0" cellspacing="0" style="border-top:1px solid #E3E8EB;width:100%;"><tr>
-<td style="padding-top:16px;width:64px;vertical-align:middle;"><img src="${APP}/branding/email/emblem.png" width="52" alt="" style="display:block;border:0;height:auto;"></td>
-<td style="padding-top:16px;vertical-align:middle;font-size:13px;line-height:1.5;color:#0d1b26;"><b style="font-size:14px;">MINERVIUM Traffic</b><br>Ontario Line RSSOM &middot; OMSF<br><span style="color:#18A7A9;font-weight:600;">Plan &bull; Approve &bull; Log &bull; Report</span><br><span style="color:#73828B;font-size:12px;">Created by Mohamed Jabri</span></td>
+<tr><td style="padding:0 24px 20px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>${kpis}</tr></table></td></tr>
+<tr><td style="padding:0 28px 22px;">${label("Trips per day and area")}
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#ffffff;border:1px solid #e0e5df;border-radius:10px;border-collapse:separate;overflow:hidden;">
+<tr><td ${th.replace('text-align:center;', 'text-align:left;padding-left:14px;')}>Day</td><td ${th}>Maintenance Building</td><td ${th}>TPSS / MOW</td><td ${th}>Yard</td><td ${th}>Total</td><td ${th}>Issues</td></tr>
+${rows}</table></td></tr>
+<tr><td style="padding:0 28px 6px;">${label("For the Monthly Works Report")}</td></tr>
+<tr><td style="padding:0 23px 22px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>${box("Maintenance Building", "mb")}${box("TPSS / MOW", "tpss")}</tr></table></td></tr>
+<tr><td align="center" style="padding:4px 28px 8px;"><table role="presentation" cellpadding="0" cellspacing="0"><tr><td align="center" style="background:#376b5b;border-radius:8px;"><a href="${TRACKER}" style="${F}display:inline-block;padding:13px 28px;font-size:15px;font-weight:700;color:#ffffff;text-decoration:none;">Open the live tracker &rarr;</a></td></tr></table>
+<div style="${F}font-size:12px;color:#63716c;margin-top:9px;">traffic.minerviumlabs.com · every truck, ticket photo and issue at the gate</div></td></tr>
+<tr><td style="padding:22px 28px 0;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-top:1px solid #e0e5df;"><tr>
+<td width="30" valign="middle" style="padding-top:14px;"><img src="${APP}/branding/email/minervium-lab-emblem.png" width="22" height="22" alt="" style="display:block;border:0;"></td>
+<td valign="middle" style="padding-top:14px;${F}font-size:12px;line-height:1.5;color:#63716c;"><b style="color:#203934;">MINERVIUM Traffic</b> · Powered by MINERVIUM Labs · Created by Mohamed Jabri<br>Automated weekly report, sent every Friday at 9:00 PM.</td>
 </tr></table></td></tr>
 </table></td></tr></table></body></html>`;
 }
