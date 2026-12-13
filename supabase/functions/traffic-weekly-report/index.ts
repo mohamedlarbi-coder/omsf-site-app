@@ -46,7 +46,7 @@ function emailHtml(days: Day[], T: Record<string, number>, site: number, period:
 <table role="presentation" width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;">
 <tr><td style="padding:0 28px 16px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
 <td valign="middle"><img src="${APP}/branding/email/minervium-lab-lockup.png" width="218" height="44" alt="minerviumlab. Engineering Intelligence" style="display:block;border:0;"></td>
-<td align="right" valign="middle"><span style="${F}display:inline-block;border:1px solid #376b5b;border-radius:20px;padding:5px 12px;font-size:10px;font-weight:700;letter-spacing:1.6px;color:#376b5b;">04 / TRAFFIC</span></td>
+<td align="right" valign="middle"><span style="${F}display:inline-block;border:1px solid #376b5b;border-radius:20px;padding:5px 12px;font-size:10px;font-weight:700;letter-spacing:1.6px;color:#376b5b;">TRAFFIC MANAGEMENT</span></td>
 </tr></table></td></tr>
 <tr><td style="padding:0 28px;"><div style="border-top:1px solid #e0e5df;font-size:0;line-height:0;">&nbsp;</div></td></tr>
 <tr><td style="padding:18px 28px 16px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-radius:14px;overflow:hidden;background:#203934;"><tr>
@@ -111,7 +111,7 @@ async function reportPdf(days: Day[], T: Record<string, number>, site: number, p
   text("minervium", L + 38, 58, 19, B, C.ink);
   text("lab.", L + 38 + B.widthOfTextAtSize("minervium", 19), 58, 19, H, C.lab);
   spaced("ENGINEERING INTELLIGENCE", L + 39, 68, 5.4, 1.5, B, C.ei);
-  const tag = "04 / TRAFFIC", tw = 80;
+  const tag = "TRAFFIC MANAGEMENT", tw = B.widthOfTextAtSize(tag, 7) + 1.1 * (tag.length - 1) + 24;
   rrect(L + W - tw, 44, tw, 20, 10, { stroke: C.green, bw: 0.9 });
   spaced(tag, L + W - tw + 12, 57.5, 7, 1.1, B, C.green);
   page.drawLine({ start: { x: L, y: top(82) }, end: { x: L + W, y: top(82) }, thickness: 0.8, color: C.line });
